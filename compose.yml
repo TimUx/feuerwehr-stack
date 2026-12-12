@@ -229,7 +229,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   synapse:
-    image: matrixdotorg/synapse:v1.165.0
+    image: matrixdotorg/synapse:v1.166.0
     profiles: [matrix]
     restart: unless-stopped
     logging: *default-logging
