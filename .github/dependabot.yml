@@ -9,6 +9,9 @@ updates:
       # A PostgreSQL major upgrade needs a cluster migration and stays a deliberate decision.
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
+      # Built locally from ./drupal (compose `build:`), not published to a registry;
+      # its base image is updated by the docker entry below.
+      - dependency-name: feuerwehr/drupal
   # Drupal base image
   - package-ecosystem: docker
     directory: /drupal
