@@ -1,4 +1,4 @@
-FROM drupal:11.5.0-php8.4-apache-bookworm@sha256:ae2cf9da8dd80d49456c59a3c081f98a8abf904fcee73a8abf633d3aa6ed625a
+FROM drupal:11.5.1-php8.4-apache-bookworm@sha256:7256a1c54f698aa4e36d1b8772b103d2da520ed2538e7283ee281f0f4664df8d
 
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client \
     && rm -rf /var/lib/apt/lists
