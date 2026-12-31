@@ -98,7 +98,9 @@ pinned = {"redis": "redis", "keycloak": "quay.io/keycloak/keycloak", "synapse": 
           "traefik": "traefik"}
 for name, repository in pinned.items():
     image = configuration["services"][name]["image"]
-    assert re.fullmatch(re.escape(repository) + r":v?\d+\.\d+\.\d+(\.\d+)?", image), image
+    # Keycloak moves X.Y.Z to every image rebuild; only X.Y.Z-N names one fixed build.
+    rebuild = r"(-\d+)?" if name == "keycloak" else ""
+    assert re.fullmatch(re.escape(repository) + r":v?\d+\.\d+\.\d+(\.\d+)?" + rebuild, image), image
 assert configuration["services"]["onlyoffice"]["healthcheck"]["test"][0] == "CMD-SHELL"
 assert configuration["services"]["synapse"]["environment"]["MATRIX_OIDC_ENABLED"] == "true"
 assert configuration["services"]["synapse"]["entrypoint"] == ["/bin/sh", "/stack/synapse-entrypoint.sh"]
