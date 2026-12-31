@@ -17,6 +17,19 @@ updates:
     directory: /drupal
     schedule:
       interval: weekly
+  # Drupal core, modules and PHP libraries installed into that image. A new core version also
+  # needs the matching feuerwehr/drupal tag in compose.yml; the compose test enforces it.
+  - package-ecosystem: composer
+    directory: /drupal
+    schedule:
+      interval: weekly
+    ignore:
+      # Major upgrades of Drupal stay a deliberate decision.
+      - dependency-name: "drupal/core-*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      drupal-core:
+        patterns: ["drupal/core-*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

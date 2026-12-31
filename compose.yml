@@ -312,7 +312,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   drupal:
-    image: feuerwehr/drupal:11.4.11-1
+    image: feuerwehr/drupal:11.4.15-1
     build:
       context: ./drupal
     pull_policy: build

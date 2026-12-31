@@ -4,6 +4,8 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 tmp=$(mktemp -d)
 name="fw-drupal-test-$$"
+drupal_image=$(sed -n 's/^ *image: \(feuerwehr\/drupal:.*\)$/\1/p' "$ROOT/compose.yml")
+[[ -n "$drupal_image" ]] || { echo "Drupal image not found in compose.yml." >&2; exit 1; }
 RUN_WEHRPORTAL_INTEGRATION=${RUN_WEHRPORTAL_INTEGRATION:-false}
 RUN_MATRIX_INTEGRATION=${RUN_MATRIX_INTEGRATION:-false}
 RUN_OFFICE_INTEGRATION=${RUN_OFFICE_INTEGRATION:-false}
@@ -13,7 +15,7 @@ cleanup() {
   if ((result != 0)); then
     for container in "${containers[@]}"; do docker logs --tail 60 "$container" 2>&1 || true; done
   fi
-  docker run --rm --entrypoint chmod -v "$tmp:/cleanup" feuerwehr/drupal:11.4.11-1 \
+  docker run --rm --entrypoint chmod -v "$tmp:/cleanup" "$drupal_image" \
     -R a+rwX /cleanup/files /cleanup/private /cleanup/matrix >/dev/null
   for container in "${containers[@]}"; do docker rm -f "$container" >/dev/null || true; done
   docker network rm "$name" >/dev/null
@@ -22,7 +24,7 @@ cleanup() {
 }
 trap cleanup EXIT
 docker network create "$name" >/dev/null
-docker build -q -t feuerwehr/drupal:11.4.11-1 "$ROOT/drupal" >/dev/null
+docker build -q -t "$drupal_image" "$ROOT/drupal" >/dev/null
 chmod 0755 "$tmp"
 mkdir -p "$tmp/secrets" "$tmp/files" "$tmp/private" "$tmp/matrix"
 for secret in drupal_db_password drupal_hash_salt drupal_admin_password drupal_oidc_client_secret \
@@ -69,7 +71,7 @@ docker exec "$name-pg" sh /docker-entrypoint-initdb.d/10-feuerwehr-users.sh >/de
 docker exec "$name-pg" psql -U drupal -d drupal -c 'CREATE TABLE protected_content (id integer)' >/dev/null
 if docker run --rm --network "$name" -e DRUPAL_HOST=site.stack.test \
   -e DRUPAL_ADMIN_EMAIL=admin@stack.test -v "$tmp/secrets:/run/secrets:ro" \
-  feuerwehr/drupal:11.4.11-1 true > "$tmp/install-guard.log" 2>&1; then
+  "$drupal_image" true > "$tmp/install-guard.log" 2>&1; then
   echo "Drupal accepted a non-empty, unrelated database." >&2
   exit 1
 fi
@@ -126,7 +128,7 @@ docker run -d --name "$name-drupal" --network "$name" --network-alias drupal \
   -e DRUPAL_HOST=site.stack.test -e DRUPAL_ADMIN_EMAIL=admin@stack.test \
   -e DRUPAL_OIDC_ENABLED=true -e KEYCLOAK_HOST=login.stack.test -e KEYCLOAK_REALM=feuerwehr \
   -v "$tmp/secrets:/run/secrets:ro" -v "$tmp/files:/opt/drupal/web/sites/default/files" \
-  -v "$tmp/private:/var/drupal/private" feuerwehr/drupal:11.4.11-1 >/dev/null
+  -v "$tmp/private:/var/drupal/private" "$drupal_image" >/dev/null
 cat > "$tmp/nginx.conf" <<'EOF'
 events {}
 http {

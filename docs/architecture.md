@@ -30,7 +30,7 @@ Alle Anwendungsdaten und Secrets liegen als Host-Bind-Mounts unter `${STACK_ROOT
 | `wehrportal` | WehrPortal Web, Queue-Worker, Redis | DB `wehrportal`, Rolle `wehrportal`; Cache/Queue in Redis |
 | `matrix` | Synapse, FluffyChat Web | DB `synapse`, Rolle `synapse` |
 | `onlyoffice` | ONLYOFFICE Docs Community | Eingebettete Community-Komponenten |
-| `drupal` | Drupal 11.4.11 mit stabilem OpenID Connect | DB `drupal`, Rolle `drupal`, Erweiterung `pg_trgm` |
+| `drupal` | Drupal 11.4.15 mit stabilem OpenID Connect | DB `drupal`, Rolle `drupal`, Erweiterung `pg_trgm` |
 | `proxy` | Eigener Traefik | Nur im Modus `own` aktiviert |
 
 Der Installer erzeugt `COMPOSE_PROFILES` anhand der Auswahl. Der idempotente PostgreSQL-Initializer erzeugt getrennte App-Datenbanken/Rollen. Bei aktiviertem Drupal wird er durch `scripts/setup-drupal.sh` auch für vorhandene Cluster ausgeführt, damit die neue Drupal-Datenbank und `pg_trgm` verfügbar sind; vorhandene Rollenpasswörter bleiben unverändert. Redis enthält nur Cache-/Queue-Zustand.
