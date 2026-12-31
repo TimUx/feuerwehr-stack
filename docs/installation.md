@@ -68,7 +68,7 @@ Die öffentliche Portal-Adresse muss aus ONLYOFFICE mit gültigem HTTPS erreichb
 
 Drupal wird mit `drupal` in `ENABLED_APPS` ausgewählt. `DRUPAL_HOST` ist standardmäßig `www.<BASE_DOMAIN>`; `DRUPAL_ADMIN_EMAIL` gehört zum lokalen Notfalladministrator `siteadmin`. Die Site wird beim ersten Start automatisch installiert.
 
-Für Drupal sind Python 3 auf dem Host, Internetzugang zum lokalen Image-Build sowie PostgreSQL 16 oder neuer erforderlich. Die gepinnte Version ist Drupal 11.4.11; der Build enthält Drush und OpenID Connect 1.6.0 mit Composer-Lockfile. Der Installer erzeugt DB-Passwort, Hash-Salt, Notfalladmin-Passwort und OIDC-Client-Secret einmalig als geschützte Dateien unter `secrets/`.
+Für Drupal sind Python 3 auf dem Host, Internetzugang zum lokalen Image-Build sowie PostgreSQL 16 oder neuer erforderlich. Die gepinnte Version ist Drupal 11.4.15; der Build enthält Drush und OpenID Connect 1.7.0 mit Composer-Lockfile. Der Installer erzeugt DB-Passwort, Hash-Salt, Notfalladmin-Passwort und OIDC-Client-Secret einmalig als geschützte Dateien unter `secrets/`.
 
 `DRUPAL_OIDC_ENABLED` wird aus der App-Auswahl abgeleitet: nur bei Drupal + Keycloak `true`. Der Client `drupal` erlaubt ausschließlich den Callback `https://<DRUPAL_HOST>/openid-connect/generic`. Anmeldung erfolgt unter `/user/login`. Neue SSO-Konten erhalten keine Redaktions-/Administratorrechte; diese vergibt ein berechtigter Drupal-Administrator separat. Ein Keycloak-Nutzer braucht eine E-Mail-Adresse. Das Bootstrap-Administratorkonto von Keycloak erhält keine Drupal-Rechte.
 

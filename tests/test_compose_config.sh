@@ -66,7 +66,7 @@ for mode in own same-host remote; do
   [[ ! -f "$tmp/compose.remote.yml" ]] || args+=(-f "$tmp/compose.remote.yml")
   "${args[@]}" config --quiet
   "${args[@]}" config --format json > "$tmp/config.json"
-  python3 - "$tmp/config.json" "$mode" <<'PY'
+  python3 - "$tmp/config.json" "$mode" "$ROOT/drupal/composer.lock" <<'PY'
 import json
 import sys
 
@@ -106,7 +106,9 @@ assert configuration["services"]["synapse"]["environment"]["MATRIX_OIDC_ENABLED"
 assert configuration["services"]["synapse"]["entrypoint"] == ["/bin/sh", "/stack/synapse-entrypoint.sh"]
 assert any(s["source"] == "synapse_oidc_client_secret" for s in configuration["services"]["synapse"]["secrets"])
 drupal = configuration["services"]["drupal"]
-assert drupal["image"] == "feuerwehr/drupal:11.4.11-1"
+# The tag names the Drupal core version that composer.lock installs, not the base image version.
+core = [p["version"] for p in json.load(open(sys.argv[3]))["packages"] if p["name"] == "drupal/core"]
+assert drupal["image"] == f"feuerwehr/drupal:{core[0]}-1", (drupal["image"], core)
 assert drupal["build"]["context"].endswith("/drupal")
 assert "backend" in drupal["networks"]
 assert configuration["services"]["postgres"]["environment"]["DRUPAL_DB_PASSWORD_FILE"] == \

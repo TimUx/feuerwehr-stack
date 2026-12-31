@@ -13,7 +13,7 @@ Modularer Docker-Compose-Stack für eine einzelne Debian-/Ubuntu-Maschine. Der I
 | WehrPortal | Produktions-Image `ghcr.io/timux/wehrportal:latest` (Tag in `.env`), PostgreSQL, Redis, Queue-Worker, SMTP und automatisches Keycloak-OIDC |
 | Matrix Synapse und FluffyChat Web | PostgreSQL, automatisches Keycloak-SSO bei gemeinsamer Auswahl; offene Registrierung ist aus |
 | ONLYOFFICE Docs | Gemeinsames JWT-Secret und automatische Online-Office-Konfiguration im WehrPortal-Dateien-Modul bei gemeinsamer Auswahl |
-| Drupal | Drupal 11.4.11, gemeinsame PostgreSQL-Instanz mit eigener DB/Rolle, automatische Installation und Keycloak-OIDC |
+| Drupal | Drupal 11.4.15, gemeinsame PostgreSQL-Instanz mit eigener DB/Rolle, automatische Installation und Keycloak-OIDC |
 
 **Noch nicht integriert:** automatische Matrix-`/.well-known`-Dateien. OIDC-Anmeldung ersetzt keine fachliche Rechteverwaltung. Prüfe insbesondere Login, E-Mailversand, Dokumentbearbeitung, Backups, Wiederherstellung und Updatepfade vor produktiver Nutzung.
 
@@ -211,7 +211,7 @@ Browser müssen die öffentliche ONLYOFFICE-Adresse erreichen; ONLYOFFICE muss d
 
 Drupal wird mit `drupal` in `ENABLED_APPS` ausgewählt und beim ersten Start automatisch installiert. `DRUPAL_HOST` legt die öffentliche Adresse fest.
 
-Der lokale Build verwendet Drupal **11.4.11** (Basisimage zusätzlich per Digest gepinnt), Drush **13.8.0** und das stabile OpenID-Connect-Modul **1.6.0** mit generischem Keycloak-Provider. Alle PHP-Abhängigkeiten sind in `drupal/composer.lock` festgeschrieben; keine Alpha-Abhängigkeit des separaten Keycloak-Moduls. Updates dieser Komponenten erfolgen bewusst über Builddateien und Lockfile, nicht durch automatische Major-Upgrades. In Swarm wird auf dem Installationsknoten gebaut, auf dem alle Dienste platziert sind.
+Der lokale Build verwendet Drupal **11.4.15** (Basisimage zusätzlich per Digest gepinnt), Drush **13.8.0** und das stabile OpenID-Connect-Modul **1.7.0** mit generischem Keycloak-Provider. Alle PHP-Abhängigkeiten sind in `drupal/composer.lock` festgeschrieben; keine Alpha-Abhängigkeit des separaten Keycloak-Moduls. Updates dieser Komponenten erfolgen bewusst über Builddateien und Lockfile, nicht durch automatische Major-Upgrades. Dependabot schlägt neue Versionen als Pull Request vor; bei einer neuen Core-Version muss dort zusätzlich der Tag `feuerwehr/drupal` in `compose.yml` angepasst werden, sonst schlägt der Compose-Test fehl. In Swarm wird auf dem Installationsknoten gebaut, auf dem alle Dienste platziert sind.
 
 Die Datenbank `drupal` und Rolle `drupal` liegen im gemeinsamen PostgreSQL. `scripts/setup-drupal.sh` ergänzt sie auch in bestehenden Clustern und aktiviert `pg_trgm`. Beim ersten Start installiert Drush die Site; danach werden Schema-Updates und die verwaltete OIDC-Konfiguration angewendet. Öffentliche Dateien liegen unter `drupal/files`, private Dateien unter `drupal/private`.
 
